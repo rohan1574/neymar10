@@ -11,7 +11,7 @@ interface HeaderProps {
 }
 
 export function Header({
-  title = "NEYMAR10",
+  title = "Neymar10",
   onSearchPress,
   showFavoritesOnly = false,
   onFavoritesToggle,
