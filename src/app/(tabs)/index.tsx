@@ -5,26 +5,21 @@ import {
   TextInput,
   Pressable,
   ActivityIndicator,
-  Linking,
   useColorScheme,
 } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMatchesQuery, useCategoriesWithCounts } from '@/features/matches/hooks';
 import { useAppStore } from '@/store/useAppStore';
-import { BANNER_NOTICE } from '@/lib/constants';
 import { Header } from '@/components/common/Header';
 import { MatchCard } from '@/components/common/MatchCard';
 import { CategoryIcon } from '@/components/common/CategoryIcon';
 import { Chips, FilterStatus } from '@/components/common/Chips';
 import { Empty } from '@/components/common/Empty';
-import { ThemedText } from '@/components/themed-text';
 import { SportType } from '@/types';
 
 export default function HomeScreen() {
   const systemScheme = useColorScheme();
   const theme = useAppStore((state) => state.theme);
-  const isBannerDismissed = useAppStore((state) => state.isBannerDismissed);
-  const dismissBanner = useAppStore((state) => state.dismissBanner);
   const favoriteMatches = useAppStore((state) => state.favoriteMatches);
 
   const isDark = theme === 'system' ? systemScheme === 'dark' : theme === 'dark';
@@ -40,13 +35,6 @@ export default function HomeScreen() {
   // Queries
   const { data: matches = [], isLoading: isLoadingMatches, isRefetching: isRefetchingMatches, refetch: refetchMatches } = useMatchesQuery();
   const categories = useCategoriesWithCounts();
-
-  // Banner press handler
-  const handleBannerPress = () => {
-    Linking.openURL(BANNER_NOTICE.TELEGRAM_LINK).catch((err) =>
-      console.error("Couldn't open URL", err)
-    );
-  };
 
   // Filter & Search Logic
   const filteredMatches = useMemo(() => {
@@ -100,23 +88,6 @@ export default function HomeScreen() {
         showFavoritesOnly={showFavoritesOnly}
         onFavoritesToggle={() => setShowFavoritesOnly(!showFavoritesOnly)}
       />
-
-      {/* Notice Banner */}
-      {!isBannerDismissed && (
-        <View className={`flex-row items-center justify-between px-4 py-2.5 mx-4 mt-2 rounded-lg border border-[rgba(60,159,254,0.2)] ${isDark ? 'bg-[#1C3E66]' : 'bg-[#E6F0FA]'}`}>
-          <Pressable onPress={handleBannerPress} className="flex-1 gap-[2px]">
-            <ThemedText className={`text-xs font-bold ${isDark ? 'text-[#BADEFF]' : 'text-[#0054A6]'}`}>
-              {BANNER_NOTICE.VERSION_TEXT}
-            </ThemedText>
-            <ThemedText className={`text-[11px] underline ${isDark ? 'text-[#E5F2FF]' : 'text-[#003E7A]'}`}>
-              {BANNER_NOTICE.TELEGRAM_TEXT}
-            </ThemedText>
-          </Pressable>
-          <Pressable onPress={dismissBanner} className="p-1">
-            <Ionicons name="close" size={18} color={isDark ? '#BADEFF' : '#0054A6'} />
-          </Pressable>
-        </View>
-      )}
 
       {/* Search Input field */}
       {isSearchActive && (

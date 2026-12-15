@@ -11,13 +11,6 @@ export const API_CONFIG = {
   BASE_URL: 'https://v3.football.api-sports.io',
 };
 
-export const BANNER_NOTICE = {
-  VERSION_TEXT: 'Download Our Latest v30.0 for Best Stream ★',
-  TELEGRAM_TEXT: 'Join our Official Telegram: https://t.me/Sportzfybtbd',
-  TELEGRAM_LINK: 'https://t.me/Sportzfybtbd',
-  DOWNLOAD_LINK: 'https://sportzfy.com', // placeholder
-};
-
 export const REFRESH_INTERVALS = {
   // Auto-refresh live matches every 10 seconds
   LIVE_MATCHES: 10000,

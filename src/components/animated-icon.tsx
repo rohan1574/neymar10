@@ -32,7 +32,7 @@ export function AnimatedSplashOverlay() {
     },
   });
 
-  const image = <Image className="w-[76px] h-[71px]" source={require('@/assets/images/expo-logo.png')} />;
+  const image = <Image className="w-[130px] h-[130px]" source={require('@/assets/images/njr10-logo-small.webp')} />;
 
   return animate ? (
     <Animated.View
@@ -42,7 +42,7 @@ export function AnimatedSplashOverlay() {
           scheduleOnRN(setVisible, false);
         }
       })}
-      className="absolute inset-0 bg-[#208AEF] items-center justify-center z-[1000]">
+      className="absolute inset-0 bg-[#0b0f19] items-center justify-center z-[1000]">
       {image}
     </Animated.View>
   ) : (
@@ -52,7 +52,7 @@ export function AnimatedSplashOverlay() {
           setAnimate(true);
         });
       }}
-      className="absolute inset-0 bg-[#208AEF] items-center justify-center z-[1000]">
+      className="absolute inset-0 bg-[#0b0f19] items-center justify-center z-[1000]">
       {image}
     </View>
   );

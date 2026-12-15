@@ -12,11 +12,6 @@ interface AppState {
   theme: 'light' | 'dark' | 'system';
   setTheme: (theme: 'light' | 'dark' | 'system') => void;
 
-  // Banner notice state
-  isBannerDismissed: boolean;
-  dismissBanner: () => void;
-  resetBanner: () => void;
-
   // Favorites state
   favoriteTeams: string[]; // Team IDs
   toggleFavoriteTeam: (teamId: string) => void;
@@ -39,10 +34,6 @@ export const useAppStore = create<AppState>()(
     (set) => ({
       theme: 'dark', // Default to Dark mode like reference image
       setTheme: (theme) => set({ theme }),
-
-      isBannerDismissed: false,
-      dismissBanner: () => set({ isBannerDismissed: true }),
-      resetBanner: () => set({ isBannerDismissed: false }),
 
       favoriteTeams: [],
       toggleFavoriteTeam: (teamId) =>
@@ -68,12 +59,17 @@ export const useAppStore = create<AppState>()(
       logout: () => set({ session: { username: null, token: null } }),
     }),
     {
-      name: 'sportzfy-app-storage',
-      storage: createJSONStorage(() => AsyncStorage),
+      name: 'neymar10-app-storage',
+      // Settings saved under the old name are read once, so users keep their theme and favourites
+      storage: createJSONStorage(() => ({
+        getItem: async (name: string) =>
+          (await AsyncStorage.getItem(name)) ?? (await AsyncStorage.getItem('sportzfy-app-storage')),
+        setItem: (name: string, value: string) => AsyncStorage.setItem(name, value),
+        removeItem: (name: string) => AsyncStorage.removeItem(name),
+      })),
       // Only real settings are saved: an open modal must not reopen on the next launch
       partialize: (state) => ({
         theme: state.theme,
-        isBannerDismissed: state.isBannerDismissed,
         favoriteTeams: state.favoriteTeams,
         favoriteMatches: state.favoriteMatches,
         session: state.session,
