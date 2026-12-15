@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, FlatList, Pressable, useColorScheme } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
-import { useCategoriesQuery } from '@/features/matches/hooks';
+import { useCategoriesWithCounts } from '@/features/matches/hooks';
 import { useAppStore } from '@/store/useAppStore';
 import { Header } from '@/components/common/Header';
 import { ThemedText } from '@/components/themed-text';
@@ -14,7 +14,7 @@ export default function CategoriesScreen() {
 
   const isDark = theme === 'system' ? systemScheme === 'dark' : theme === 'dark';
 
-  const { data: categories = [] } = useCategoriesQuery();
+  const categories = useCategoriesWithCounts();
 
   const handleCategoryPress = (slug: string) => {
     router.push({

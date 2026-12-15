@@ -5,10 +5,11 @@ import {
   Pressable,
   ActivityIndicator,
   useColorScheme,
-  Image,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Image } from 'expo-image';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useMatchDetailsQuery } from '@/features/matches/hooks';
 import { useAppStore } from '@/store/useAppStore';
@@ -20,6 +21,7 @@ type DetailsTab = 'SCORECARD' | 'STATS' | 'COMMENTARY' | 'LINKS';
 export default function MatchDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const systemScheme = useColorScheme();
   const theme = useAppStore((state) => state.theme);
   const favoriteMatches = useAppStore((state) => state.favoriteMatches);
@@ -37,20 +39,20 @@ export default function MatchDetailsScreen() {
   // Selected stream URL index
   const [selectedStreamIndex, setSelectedStreamIndex] = useState(0);
 
-  // Setup Expo Video Player
-  const currentStreamUrl = match?.streamUrls?.[selectedStreamIndex]?.url || '';
-  
-  const player = useVideoPlayer(currentStreamUrl, (p) => {
+  // Setup Expo Video Player. It starts empty and the effect below loads the stream once the
+  // match has loaded (creating it with the URL as well loaded the same stream twice on open).
+  const streams = match?.streamUrls ?? [];
+  const streamIndex = selectedStreamIndex < streams.length ? selectedStreamIndex : 0;
+  const currentStreamUrl = streams[streamIndex]?.url || '';
+
+  const player = useVideoPlayer(null, (p) => {
     p.loop = false;
-    p.play();
   });
 
-  // Watch for stream URL changes (e.g. when user clicks a different link)
+  // Load the selected stream (also when the user picks a different link)
   useEffect(() => {
-    if (currentStreamUrl && player) {
-      player.replace(currentStreamUrl);
-      player.play();
-    }
+    if (!currentStreamUrl) return;
+    player.replaceAsync(currentStreamUrl).then(() => player.play()).catch(() => {});
   }, [currentStreamUrl, player]);
 
   if (isLoading) {
@@ -74,14 +76,14 @@ export default function MatchDetailsScreen() {
   }
 
   return (
-    <View className="flex-1 bg-[#ffffff] dark:bg-[#000000]">
+    <View className="flex-1 bg-[#ffffff] dark:bg-[#000000]" style={{ paddingTop: insets.top }}>
       {/* Video Player */}
       <View className="w-full aspect-video relative bg-black">
         {match.streamUrls && match.streamUrls.length > 0 ? (
           <VideoView
             style={{ width: '100%', height: '100%' }}
             player={player}
-            fullscreenOptions={{ enable: true }}
+            fullscreenOptions={{ enable: true, orientation: "landscape" }}
             allowsPictureInPicture
           />
         ) : (
@@ -125,7 +127,7 @@ export default function MatchDetailsScreen() {
 
         <View className="flex-row items-center justify-between">
           <View className="flex-1 items-center gap-2">
-            <Image source={{ uri: match.teamA.logoUrl }} className="w-[54px] h-[54px]" resizeMode="contain" />
+            <Image source={{ uri: match.teamA.logoUrl }} className="w-[54px] h-[54px]" contentFit="contain" />
             <ThemedText className="text-[13px] text-center max-w-full" type="smallBold" numberOfLines={1}>
               {match.teamA.name}
             </ThemedText>
@@ -139,7 +141,7 @@ export default function MatchDetailsScreen() {
                 {match.scoreA} - {match.scoreB}
               </ThemedText>
             )}
-            {match.status === 'LIVE' && match.elapsedMinutes && (
+            {match.status === 'LIVE' && match.elapsedMinutes != null && (
               <ThemedText className="text-[11px] font-bold text-[#FF2D55] mt-1" themeColor="textSecondary">
                 {match.elapsedMinutes}&apos; min
               </ThemedText>
@@ -147,7 +149,7 @@ export default function MatchDetailsScreen() {
           </View>
 
           <View className="flex-1 items-center gap-2">
-            <Image source={{ uri: match.teamB.logoUrl }} className="w-[54px] h-[54px]" resizeMode="contain" />
+            <Image source={{ uri: match.teamB.logoUrl }} className="w-[54px] h-[54px]" contentFit="contain" />
             <ThemedText className="text-[13px] text-center max-w-full" type="smallBold" numberOfLines={1}>
               {match.teamB.name}
             </ThemedText>
@@ -216,32 +218,30 @@ export default function MatchDetailsScreen() {
             <View className="rounded-xl border p-4 bg-[#F0F0F3] dark:bg-[#16171B] border-[#E0E1E6] dark:border-[#2E3135]">
               <ThemedText type="smallBold" className="text-sm mb-3">Match Statistics</ThemedText>
               
-              {/* Dummy Live Stats bars */}
-              {[
-                { name: 'Possession', valA: '54%', valB: '46%' },
-                { name: 'Shots on Target', valA: '6', valB: '4' },
-                { name: 'Fouls Committed', valA: '12', valB: '14' },
-                { name: 'Yellow Cards', valA: '1', valB: '2' },
-                { name: 'Corners', valA: '5', valB: '3' },
-              ].map((stat, idx) => (
-                <View key={idx} className="my-2">
-                  <View className="flex-row justify-between mb-1">
-                    <ThemedText className="text-xs font-bold">{stat.valA}</ThemedText>
-                    <ThemedText className="text-xs" themeColor="textSecondary">{stat.name}</ThemedText>
-                    <ThemedText className="text-xs font-bold">{stat.valB}</ThemedText>
-                  </View>
-                  <View className="h-1.5 rounded-[3px] bg-[rgba(150,150,150,0.2)] flex-row">
-                    <View
-                      className="h-full bg-[#3C9FFE] rounded-l-[3px]"
-                      style={{ width: stat.valA as any }}
-                    />
-                    <View
-                      className="h-full bg-[#FF2D55] self-end rounded-r-[3px]"
-                      style={{ width: stat.valB as any }}
-                    />
-                  </View>
-                </View>
-              ))}
+              {match.stats && match.stats.length > 0 ? (
+                match.stats.map((stat) => {
+                  // Bars are each side's share of the total, so "6 vs 4" fills 60% / 40%
+                  const total = stat.valA + stat.valB;
+                  const shareA = total > 0 ? (stat.valA / total) * 100 : 50;
+                  return (
+                    <View key={stat.name} className="my-2">
+                      <View className="flex-row justify-between mb-1">
+                        <ThemedText className="text-xs font-bold">{stat.valA}{stat.unit ?? ''}</ThemedText>
+                        <ThemedText className="text-xs" themeColor="textSecondary">{stat.name}</ThemedText>
+                        <ThemedText className="text-xs font-bold">{stat.valB}{stat.unit ?? ''}</ThemedText>
+                      </View>
+                      <View className="h-1.5 rounded-[3px] bg-[rgba(150,150,150,0.2)] flex-row overflow-hidden">
+                        <View className="h-full bg-[#3C9FFE]" style={{ width: `${shareA}%` }} />
+                        <View className="h-full bg-[#FF2D55]" style={{ width: `${100 - shareA}%` }} />
+                      </View>
+                    </View>
+                  );
+                })
+              ) : (
+                <ThemedText className="text-xs text-center py-3" themeColor="textSecondary">
+                  Statistics are not available for this match yet.
+                </ThemedText>
+              )}
             </View>
           </View>
         )}
@@ -268,7 +268,7 @@ export default function MatchDetailsScreen() {
             <ThemedText type="smallBold" className="text-sm mb-3">Select Stream Feed</ThemedText>
             {match.streamUrls && match.streamUrls.length > 0 ? (
               match.streamUrls.map((stream, idx) => {
-                const isSelected = selectedStreamIndex === idx;
+                const isSelected = streamIndex === idx;
                 return (
                   <Pressable
                     key={idx}

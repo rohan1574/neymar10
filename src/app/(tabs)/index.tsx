@@ -8,8 +8,8 @@ import {
   Linking,
   useColorScheme,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useMatchesQuery, useCategoriesQuery } from '@/features/matches/hooks';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useMatchesQuery, useCategoriesWithCounts } from '@/features/matches/hooks';
 import { useAppStore } from '@/store/useAppStore';
 import { BANNER_NOTICE } from '@/lib/constants';
 import { Header } from '@/components/common/Header';
@@ -39,7 +39,7 @@ export default function HomeScreen() {
 
   // Queries
   const { data: matches = [], isLoading: isLoadingMatches, isRefetching: isRefetchingMatches, refetch: refetchMatches } = useMatchesQuery();
-  const { data: categories = [] } = useCategoriesQuery();
+  const categories = useCategoriesWithCounts();
 
   // Banner press handler
   const handleBannerPress = () => {

@@ -1,4 +1,5 @@
-import { QueryClient } from '@tanstack/react-query';
+import { AppState, Platform } from 'react-native';
+import { focusManager, QueryClient } from '@tanstack/react-query';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -10,3 +11,11 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+// React Query only knows about browser tabs. Without this, the 10-second live refresh keeps
+// running while the app is in the background, using data and battery for nothing.
+if (Platform.OS !== 'web') {
+  AppState.addEventListener('change', (status) => {
+    focusManager.setFocused(status === 'active');
+  });
+}

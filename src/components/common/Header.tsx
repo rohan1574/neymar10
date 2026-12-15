@@ -1,6 +1,7 @@
 import { useAppStore } from "@/store/useAppStore";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, StatusBar, useColorScheme, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ThemedText } from "../themed-text";
 
 interface HeaderProps {
@@ -19,6 +20,8 @@ export function Header({
   const systemScheme = useColorScheme();
   const theme = useAppStore((state) => state.theme);
   const setTheme = useAppStore((state) => state.setTheme);
+  // Real status bar / notch height instead of a fixed margin that is wrong on most phones
+  const insets = useSafeAreaInsets();
 
   const isDark =
     theme === "system" ? systemScheme === "dark" : theme === "dark";
@@ -28,7 +31,8 @@ export function Header({
   };
 
   return (
-    <View className="flex-row items-center justify-between px-4 border-b z-10 ios:h-[88px] android:h-[64px] ios:pt-[44px] android:pt-[12px] h-[64px] pt-[12px] mt-12 bg-[#ffffff] dark:bg-[#000000] border-[#F0F0F3] dark:border-[#212225]">
+    <View className="flex-row items-center justify-between px-4 pb-2 border-b z-10 bg-[#ffffff] dark:bg-[#000000] border-[#F0F0F3] dark:border-[#212225]"
+      style={{ paddingTop: insets.top + 8, minHeight: insets.top + 56 }}>
       <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
       <View className="flex-row items-center">
         <ThemedText className="text-[22px] font-black tracking-[1.5px] text-[#0274DF] dark:text-[#3C9FFE]">

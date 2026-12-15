@@ -70,6 +70,14 @@ export const useAppStore = create<AppState>()(
     {
       name: 'sportzfy-app-storage',
       storage: createJSONStorage(() => AsyncStorage),
+      // Only real settings are saved: an open modal must not reopen on the next launch
+      partialize: (state) => ({
+        theme: state.theme,
+        isBannerDismissed: state.isBannerDismissed,
+        favoriteTeams: state.favoriteTeams,
+        favoriteMatches: state.favoriteMatches,
+        session: state.session,
+      }),
     }
   )
 );

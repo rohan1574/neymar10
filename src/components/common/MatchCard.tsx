@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Image, Pressable, useColorScheme } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, Pressable, useColorScheme } from 'react-native';
+import { Image } from 'expo-image';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { Match } from '@/types';
 import { useAppStore } from '@/store/useAppStore';
@@ -75,7 +76,8 @@ export function MatchCard({ match }: MatchCardProps) {
           <Image
             source={{ uri: match.teamA.logoUrl }}
             className="w-11 h-11"
-            resizeMode="contain"
+            contentFit="contain"
+            cachePolicy="memory-disk"
           />
           <ThemedText className="text-xs text-center max-w-full" numberOfLines={1} type="smallBold">
             {match.teamA.name}
@@ -104,7 +106,8 @@ export function MatchCard({ match }: MatchCardProps) {
           <Image
             source={{ uri: match.teamB.logoUrl }}
             className="w-11 h-11"
-            resizeMode="contain"
+            contentFit="contain"
+            cachePolicy="memory-disk"
           />
           <ThemedText className="text-xs text-center max-w-full" numberOfLines={1} type="smallBold">
             {match.teamB.name}

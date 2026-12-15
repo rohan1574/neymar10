@@ -35,6 +35,14 @@ export interface Match {
   commentary?: string[];
   venue?: string;
   referee?: string;
+  stats?: MatchStat[];
+}
+
+export interface MatchStat {
+  name: string; // e.g. "Possession"
+  valA: number;
+  valB: number;
+  unit?: string; // e.g. "%"
 }
 
 export interface Highlight {

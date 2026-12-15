@@ -1,6 +1,6 @@
 import React from 'react';
 import { ScrollView, Pressable, View, useColorScheme } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { SportCategory, SportType } from '@/types';
 import { useAppStore } from '@/store/useAppStore';
 import { ThemedText } from '../themed-text';

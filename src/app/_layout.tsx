@@ -3,8 +3,7 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router/react-naviga
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
-import { useColorScheme as useNativeWindColorScheme } from 'nativewind';
+import { Appearance, Platform, useColorScheme } from 'react-native';
 import { queryClient } from '@/lib/queryClient';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { useAppStore } from '@/store/useAppStore';
@@ -15,12 +14,15 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const theme = useAppStore((state) => state.theme);
-  const { setColorScheme } = useNativeWindColorScheme();
 
+  // Applies the in-app theme to the whole app (dark: classes, native views). "system" removes
+  // the override so the phone's own setting is followed again (before, once light or dark had
+  // been applied, "system" stayed stuck on it). Appearance.setColorScheme does not exist on web,
+  // where calling it crashed every page.
   useEffect(() => {
-    const activeScheme = theme === 'system' ? colorScheme : theme;
-    setColorScheme(activeScheme === 'dark' ? 'dark' : 'light');
-  }, [theme, colorScheme, setColorScheme]);
+    if (Platform.OS === 'web') return;
+    Appearance.setColorScheme(theme === 'system' ? 'unspecified' : theme);
+  }, [theme]);
 
   const isDark = theme === 'system' ? colorScheme === 'dark' : theme === 'dark';
 

@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import {
   View,
   FlatList,
-  Image,
   Pressable,
   ActivityIndicator,
   useColorScheme,
   Modal,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
+import { useVideoPlayer, VideoView } from 'expo-video';
 import { useHighlightsQuery } from '@/features/matches/hooks';
 import { useAppStore } from '@/store/useAppStore';
 import { Header } from '@/components/common/Header';
@@ -45,7 +46,7 @@ export default function HighlightsScreen() {
               className="rounded-xl border overflow-hidden shadow-sm bg-[#F0F0F3] dark:bg-[#16171B] border-[#E0E1E6] dark:border-[#2E3135]">
               {/* Thumbnail Container */}
               <View className="h-[180px] w-full relative bg-black">
-                <Image source={{ uri: item.thumbnailUrl }} className="w-full h-full opacity-85" />
+                <Image source={{ uri: item.thumbnailUrl }} className="w-full h-full opacity-85" contentFit="cover" cachePolicy="memory-disk" transition={150} />
                 <View className="absolute inset-0 justify-center items-center bg-black/30">
                   <Ionicons name="play" size={32} color="#FFFFFF" />
                 </View>
@@ -93,19 +94,31 @@ export default function HighlightsScreen() {
                 </Pressable>
               </View>
 
-              <View className="h-[220px] justify-center items-center bg-black p-6 gap-2">
-                <Ionicons name="videocam-outline" size={48} color={isDark ? '#B0B4BA' : '#60646C'} />
-                <ThemedText className="font-bold text-sm" themeColor="textSecondary">
-                  Playing Video Highlight...
-                </ThemedText>
-                <ThemedText className="text-[10px] text-center opacity-60" themeColor="textSecondary" type="small">
-                  {selectedVideo.videoUrl}
-                </ThemedText>
+              <View className="w-full aspect-video bg-black">
+                <HighlightPlayer url={selectedVideo.videoUrl} />
               </View>
             </View>
           </View>
         </Modal>
       )}
     </View>
+  );
+}
+
+// Mounted only while the modal is open, so the video stops and is released when it closes
+function HighlightPlayer({ url }: { url: string }) {
+  const player = useVideoPlayer(url, (p) => {
+    p.loop = false;
+    p.play();
+  });
+  return (
+    <VideoView
+      style={{ width: '100%', height: '100%' }}
+      player={player}
+      fullscreenOptions={{ enable: true, orientation: "landscape" }}
+      nativeControls
+      // A SurfaceView can show only black inside an Android modal
+      surfaceType="textureView"
+    />
   );
 }

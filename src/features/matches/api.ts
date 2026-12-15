@@ -117,6 +117,13 @@ const MOCK_MATCHES = (): Match[] => [
       '68\': GOAL! Bochum pulls one back with a beautiful header.',
       '45\': Half time whistle blows. Score 2-0.'
     ],
+    stats: [
+      { name: 'Possession', valA: 54, valB: 46, unit: '%' },
+      { name: 'Shots on Target', valA: 6, valB: 4 },
+      { name: 'Fouls Committed', valA: 12, valB: 14 },
+      { name: 'Yellow Cards', valA: 1, valB: 2 },
+      { name: 'Corners', valA: 5, valB: 3 },
+    ],
     venue: 'Eintracht-Stadion'
   },
   {
@@ -242,6 +249,13 @@ const MOCK_MATCHES = (): Match[] => [
       '90+5\': Full time! Real Madrid wins a historic match.',
       '88\': GOAL! Real Madrid takes the lead via a late penalty.',
       '45\': Score tied at 1-1.'
+    ],
+    stats: [
+      { name: 'Possession', valA: 54, valB: 46, unit: '%' },
+      { name: 'Shots on Target', valA: 6, valB: 4 },
+      { name: 'Fouls Committed', valA: 12, valB: 14 },
+      { name: 'Yellow Cards', valA: 1, valB: 2 },
+      { name: 'Corners', valA: 5, valB: 3 },
     ],
     venue: 'Santiago Bernabéu'
   },

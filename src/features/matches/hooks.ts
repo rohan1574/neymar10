@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getMatches, getMatchById, getCategories, getHighlights } from './api';
 import { REFRESH_INTERVALS } from '@/lib/constants';
@@ -38,4 +39,22 @@ export const useHighlightsQuery = () => {
     queryFn: getHighlights,
     staleTime: 1000 * 60 * 5, // 5 minutes cache for highlights
   });
+};
+
+/**
+ * Categories with their badge counts taken from the real match list (live + upcoming
+ * matches), instead of the fixed numbers the categories come with.
+ */
+export const useCategoriesWithCounts = () => {
+  const { data: categories = [] } = useCategoriesQuery();
+  // Same cache as useMatchesQuery, but this screen doesn't start its own 10-second refresh
+  const { data: matches = [] } = useQuery({ queryKey: ['matches'], queryFn: getMatches });
+
+  return useMemo(() => {
+    const active = matches.filter((m) => m.status !== 'FINISHED');
+    return categories.map((c) => ({
+      ...c,
+      count: c.slug === 'all' ? active.length : active.filter((m) => m.sport === c.slug).length,
+    }));
+  }, [categories, matches]);
 };

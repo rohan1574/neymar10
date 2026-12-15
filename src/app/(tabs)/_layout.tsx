@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useColorScheme } from 'react-native';
 import { Colors } from '@/constants/theme';
 import { useAppStore } from '@/store/useAppStore';

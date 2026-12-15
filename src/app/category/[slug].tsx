@@ -10,7 +10,7 @@ import { SportType } from '@/types';
 export default function CategoryMatchesScreen() {
   const { slug } = useLocalSearchParams<{ slug: SportType }>();
 
-  const { data: matches = [], isLoading, refetch } = useMatchesQuery();
+  const { data: matches = [], isLoading, isRefetching, refetch } = useMatchesQuery();
 
   const filteredMatches = useMemo(() => {
     return matches.filter((m) => m.sport === slug);
@@ -36,7 +36,7 @@ export default function CategoryMatchesScreen() {
           contentContainerClassName="py-3"
           renderItem={({ item }) => <MatchCard match={item} />}
           onRefresh={refetch}
-          refreshing={isLoading}
+          refreshing={isRefetching}
           ListEmptyComponent={
             <Empty
               message={`No active matches in ${categoryName}`}
